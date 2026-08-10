@@ -2,7 +2,8 @@
 % LIBquiv - Lithium-ion battery equivalent circuit simulation tool
 % ------------------------------------------------------------------
 % This class represents a virtual lithium-ion battery.
-% Authors: Wolfgang Bessler, Ehsan Khorsandnejad, Hanhee Kim, Jonas Braun, David Schmider, Patricia Mmeka
+% Authors: Wolfgang Bessler, Ehsan Khorsandnejad, Hanhee Kim, Jonas Braun,
+% David Schmider, Patricia Mmeka 
 % (c) 2018-2026, all rights reserved
 % Licensed under the BSD-3-Clause License.
 % See LICENSE file in the project root for full license information.
@@ -45,15 +46,22 @@ classdef LIBquiv < handle
         
         % Hysteresis model
         %------------------------------------------------------------------
-        % For Plett model: See Eqs. (11) and (12) in Bessler, W.G., 2024. Capacity and Resistance Diagnosis of Batteries with Voltage-Controlled Models. J. Electrochem. Soc. 171, 080510. https://doi.org/10.1149/1945-7111/ad6938
+        % For Plett model: See Eqs. (11) and (12) in Bessler, W.G., 2024.
+        % Capacity and Resistance Diagnosis of Batteries with
+        % Voltage-Controlled Models. J. Electrochem. Soc. 171, 080510.
+        % https://doi.org/10.1149/1945-7111/ad6938
 
         hysteresisModel = 0 % Type of hysteresis model. 0 = off, 1 = instantaneous hysteresis based on tanh, 2 = Plett one-state hysteresis model
         dV0_hys = @(T,X_NE,X_PE,I) 0 % [V] Full open-circuit hysteresis voltage 
         gamma_hys = 0 % Hysteresis decay rate constant dynamics (for Plett model)
 
-        % Bulk diffusion model
+        % Core-shell bulk diffusion model
         % ------------------------------------------------------------------
-        % See Eqs. (17) and (18) in Braun, J.A., Behmann, R., Schmider, D., Bessler, W.G., 2022. State of charge and state of health diagnosis of batteries with voltage-controlled models. Journal of Power Sources 544, 231828. https://doi.org/10.1016/j.jpowsour.2022.231828
+        % See Eqs. (17) and (18) in Braun, J.A., Behmann, R., Schmider, D.,
+        % Bessler, W.G., 2022. State of charge and state of health
+        % diagnosis of batteries with voltage-controlled models. Journal of
+        % Power Sources 544, 231828.
+        % https://doi.org/10.1016/j.jpowsour.2022.231828
 
         diffusionModel = 0 % Type of diffusion model. 0: No diffusion, 1: Diffusion at NE, 2: Diffusion at PE, 3: Diffusion at NE and PE    
         f_shell = 0 % [] Fraction of surface capacity in total capacity        
@@ -61,27 +69,33 @@ classdef LIBquiv < handle
 
         % Half-cell thermodynamic material parameters
         %------------------------------------------------------------------
-
-        z = 1 % [] Charge number (equals 1 for Li cells)
+        % The half-cell open-circuit voltages can be set directly by the
+        % user using these properties, or they can be imported from files
+        % by using various import methods provided by LIBquiv.
 
         % NE half-cell data
 
         V0_NE_1001P = [] % [V] Lookup table array with 1001 data points for NE OCV as function of stoichiometry
         dV0dT_NE_1001P = [] % [V/K] Lookup table array with 1001 data points for NE entropic coefficient as function of stoichiometry
-        X_NE_lower = 0 % [] Stoichiometry of NE where SOC=0%
-        X_NE_upper = 0 % [] Stoichiometry of NE where SOC=100%
+        X_NE_min = 0 % [] Stoichiometry of NE where SOC=0%
+        X_NE_max = 0 % [] Stoichiometry of NE where SOC=100%
         
         % PE half-cell data
         
         V0_PE_1001P = [] % [V] Lookup table array with 1001 data points for PE OCV as function of stoichiometry
         dV0dT_PE_1001P = [] % [V/K] Lookup table array with 1001 data points for PE entropic coefficient as function of stoichiometry
-        X_PE_lower = 0 % [] Stoichiometry of PE where SOC=100%
-        X_PE_upper = 0 % [] Stoichiometry of PE where SOC=0%
+        X_PE_min = 0 % [] Stoichiometry of PE where SOC=100%
+        X_PE_max = 0 % [] Stoichiometry of PE where SOC=0%
         
         % Aging model
         %------------------------------------------------------------------
-        % See Mmeka, P.O., Dubarry, M., Bessler, W.G., 2025. Physics-Informed Aging-Sensitive Equivalent Circuit Model for Predicting the Knee in Lithium-Ion Batteries. J. Electrochem. Soc. 172, 080538. https://doi.org/10.1149/1945-7111/adf9cb
-        % Note the use of this model makes the parameters C_N, X_NE_lower X_NE_upper, X_PE_lower, X_PE_upper obsolete, because these become dependent on the aging states.
+        % See Mmeka, P.O., Dubarry, M., Bessler, W.G., 2025.
+        % Physics-Informed Aging-Sensitive Equivalent Circuit Model for
+        % Predicting the Knee in Lithium-Ion Batteries. J. Electrochem.
+        % Soc. 172, 080538. https://doi.org/10.1149/1945-7111/adf9cb 
+        % Note the use of this model makes the parameters C_N, X_NE_lower
+        % X_NE_upper, X_PE_lower, X_PE_upper obsolete, because these become
+        % dependent on the aging states.
 
         agingModel = 0 % Aging model on (1) or off (0)
         aging_C0_NE = 0 % [As] Initial capacity of negative electrode
@@ -116,17 +130,15 @@ classdef LIBquiv < handle
         solverType = 0 % 0: Matlab ODE23t, 1: Matlab ODE15s
         toleranceRel = 1e-6 % Absolute tolerance
         toleranceAbs = 1e-6 % Relative tolerance
-        
-        % Epic constants
+
+    end
+
+    properties (GetAccess = public, SetAccess = private)
+
+        % Simulation output - not to be changed by the user
         %------------------------------------------------------------------
 
-        F = 96485.33212 % [As/mol] Faraday constant
-        R = 8.314462618 % [J/(mol*K)] Kinetic gas constant
-
-        % Internal parameters (not to be changed by the user)
-        %------------------------------------------------------------------
         % Current state
-
         SOC % [] SOC
         I % [A] Cell current
         V % [V] Cell voltage
@@ -173,12 +185,23 @@ classdef LIBquiv < handle
         all_aging_Q_LLI_NE % [As] Logged capacity of LLI at NE
         all_aging_Q_SEI_NE % [As] Logged capacity of SEI at NE
         all_aging_Q_Pla_NE % [As] Logged capacity of plated lithium at NE
-        
+
+        % Some constants
+        F = 96485.33212 % [As/mol] Faraday constant
+        R = 8.314462618 % [J/(mol*K)] Kinetic gas constant
+        z = 1 % [] Charge number (equals 1 for Li cells)
+
+    end
+
+    properties(Access = private)
+        % Private properties
+
         % Solver
 
         odesol % Intermediate solution
         yScale % Scale to normalize solution vector
         noStates % Number of dynamic states in solver
+        griddedTimeInterpolant % interpolation function in case time & setpoint are given as table
         
         % Aging model
 
@@ -191,95 +214,77 @@ classdef LIBquiv < handle
         % Public functions
         % =================================================================
         
-        function importThermodynamicData(self,pathNE,pathPE)
-        % Imports thermodynamic data from legacy files and converts to V0 and dV0/dT for internal use.
-        % The data files with the values for enthalpy and entropy need to have 3 columns: Stoichiometry X [], dH [J/mol],  dS [J/mol/K]
-        % The data is assumed to be recorded at 25 °C.
-        % For comments in this file use the * symbol
-        % Input parameters: Path to NE file, path to PE file
-            
-            dS0_Li = 29.12; % Entropy of metallic lithium (29.12 J/(mol*K))
-            T_ref = 298.15; % Reference temperature for OCV calculation
+        function importHalfCellOCVsFromCSV(self,filenameNE,filenamePE)
+        % Imports half-cell V0 and dV0/dT for both half-cells from CSV.
+        % Input parameters: Filename of NE file, filename of PE file
+        %
+        % LIBquiv uses a dual-electrode model, that is, PE and NE have
+        % separate open-circuit potentials. For computational efficiency,
+        % the half-cell data (V0 and dV0/dT) are internally stored in
+        % arrays as function of stoichiometry of length 1001 (i.e., one
+        % point every 0.1 stoichiometry-%). If your have only full-cell OCV
+        % data, use importFullCellOCVfromCSV() instead.
+        %
+        % The CSV data files need to have 3 columns: Stoichiometry X [], V0
+        % [V],  dV0/dT [V/K]. For the entropy coefficient a reference
+        % temperature of Tref = 298.15 K is assumed. If no dV0/dT data are
+        % available, simply set this column to zero. For comments in the
+        % CSV file use the # symbol.
 
-            % Import of NE data
-            fX_dH_dS_NE = fopen(pathNE);
-            if fX_dH_dS_NE == -1
-                error("LIBquiv: File %s not found or wrong path!", pathNE)
-            else
-                X_dH_dS_NE = cell2mat(textscan(fX_dH_dS_NE,"%f,%f,%f","CommentStyle","*"));
-                fclose(fX_dH_dS_NE);
-                X_NE = X_dH_dS_NE(:,1);
-                dH_NE = X_dH_dS_NE(:,2);
-                dS_NE = X_dH_dS_NE(:,3);
-
-                % Calculate OCV of NE
-                V0_NE = -((dH_NE-T_ref*(dS_NE-dS0_Li))/(self.F*self.z));
-                dV0dT_NE = (dS_NE - dS0_Li)/(self.F*self.z);              
-                
-                % Interpolate to 1001 data points for faster processing in getOCVfromX function
-                self.V0_NE_1001P = interp1(X_NE,V0_NE,[0:0.001:1]',"linear","extrap");
-                self.dV0dT_NE_1001P = interp1(X_NE,dV0dT_NE,[0:0.001:1]',"linear","extrap");
-            end
-            
-            % Import of PE data
-            fX_dH_dS_PE = fopen(pathPE);
-            if fX_dH_dS_PE == -1
-                error("LIBquiv: File %s not found or wrong path!", pathPE)
-            else
-                X_dH_dS_PE = cell2mat(textscan(fX_dH_dS_PE,"%f,%f,%f","CommentStyle","*"));
-                fclose(fX_dH_dS_PE);
-                X_PE = X_dH_dS_PE(:,1);
-                dH_PE = X_dH_dS_PE(:,2);
-                dS_PE = X_dH_dS_PE(:,3);
-                
-                % Calculate OCV of PE
-                V0_PE = -((dH_PE-T_ref*(dS_PE-dS0_Li))/(self.F*self.z));
-                dV0dT_PE = (dS_PE - dS0_Li)/(self.F*self.z);              
-                
-                % Interpolate to 1001 data points for faster processing in getOCVfromX function
-                self.V0_PE_1001P = interp1(X_PE,V0_PE,[0:0.001:1]',"linear","extrap");
-                self.dV0dT_PE_1001P = interp1(X_PE,dV0dT_PE,[0:0.001:1]',"linear","extrap");
-            end
+            [self.V0_PE_1001P, self.dV0dT_PE_1001P] = self.importSingleOCVfromCSV(filenamePE);
+            [self.V0_NE_1001P, self.dV0dT_NE_1001P] = self.importSingleOCVfromCSV(filenameNE);
         end
 
-        function importHalfCellDataCSV(self,pathNE,pathPE)
-        % Imports half-cell data for both half-cells from CSV.
-        % The data files need to have 3 columns: Stoichiometry X [], V0 [V],  dV0/dT [V/K]
-        % A reference temperature of 25 °C is assumed.
-        % For comments in this file use the # symbol
-        % Input parameters: Path to NE file, path to PE file
+
+        function importFullCellOCVFromCSV(self,filename)
+        % Imports full-cell V0(SOC) from a CSV file.
+        % Input parameter: Filename of CSV file
+        %
+        % LIBquiv can use a single full-cell OCV curve. In this case, NE
+        % potential is set to zero, the PE potential is set to the
+        % full-cell potential, and thermodynamic factors are set to zero.
+        % For computational efficiency, the data are internally stored in
+        % arrays as function of stoichiometry of length 1001 (i.e., one
+        % point every 0.1 SOC-%).
+        %
+        % The CSV data file needs to have 2 columns: State of charge [],
+        % V0 [V]. For comments in the CSV file use the # symbol.
             
-            % Import of NE data
-            X_V0_dV0dT_NE = readmatrix(pathNE,"CommentStyle","#");
-            X_NE = X_V0_dV0dT_NE(:,1); 
-            V0_NE = X_V0_dV0dT_NE(:,2);
-            dV0dT_NE = X_V0_dV0dT_NE(:,3);
-
-            % Interpolate to 1001 data points for faster processing in getOCVfromX function
-            self.V0_NE_1001P = interp1(X_NE,V0_NE,[0:0.001:1]',"linear","extrap");
-            self.dV0dT_NE_1001P = interp1(X_NE,dV0dT_NE,[0:0.001:1]',"linear","extrap");
-
-            % Import of PE data
-            X_V0_dV0dT_PE = readmatrix(pathPE,"CommentStyle","#");
+            % Import full-cell OCV as PE data 
+            X_V0_dV0dT_PE = readmatrix(filename,"CommentStyle","#");
             X_PE = X_V0_dV0dT_PE(:,1); 
             V0_PE = X_V0_dV0dT_PE(:,2);
-            dV0dT_PE = X_V0_dV0dT_PE(:,3);
 
             % Interpolate to 1001 data points for faster processing in getOCVfromX function
             self.V0_PE_1001P = interp1(X_PE,V0_PE,[0:0.001:1]',"linear","extrap");
-            self.dV0dT_PE_1001P = interp1(X_PE,dV0dT_PE,[0:0.001:1]',"linear","extrap");
+            self.dV0dT_PE_1001P = zeros(1001,1); 
+            
+            % Set NE potential to 0
+            self.V0_NE_1001P = zeros(1001,1); 
+            self.dV0dT_NE_1001P = zeros(1001,1); 
+
+            % Set stoichiometry limits to full range
+            self.X_NE_min = 0; % [] Stoichiometry of NE where SOC = 0 %
+            self.X_NE_max = 1; % [] Stoichiometry of NE where SOC = 100 %
+            self.X_PE_min = 1; % [] Stoichiometry of PE where SOC = 100 %
+            self.X_PE_max = 0; % [] Stoichiometry of PE where SOC = 0 %
         end
 
-        function [V0_1001P, dV0dT_1001P] = importSingleHalfCellDataCSV(~,path)
-        % Imports half-cell data for a single half-cell from CSV.
-        % Returns two arrays: V0_1001P [V], dV0dT_1001P [V/K]
-        % The data files need to have 3 columns: Stoichiometry X [], V0 [V],  dV0/dT [V/K]
-        % A reference temperature of 25 °C is assumed.
-        % For comments in this file use the # symbol
-        % Input parameters: Path to half-cell data file
+
+        function [V0_1001P, dV0dT_1001P] = importSingleOCVfromCSV(~,filename)
+        % Imports half-cell data for a single half-cell from CSV
+        % Input parameters: Filname of half-cell data file
+        % Returns two arrays: V0_1001P [V], dV0dT_1001P [V/K]. Typical
+        % usage is to write these arrays directly into the class
+        % properties.
+        %
+        % The data files need to have 3 columns: Stoichiometry X [], V0
+        % [V],  dV0/dT [V/K]. For more information on usage an meaning, see
+        % help text of importHalfCellOCVsFromCSV(). For comments in the CSV
+        % file use the # symbol.
             
             % Import of half-cell data
-            X_V0_dV0dT = readmatrix(path,"CommentStyle","#");
+            X_V0_dV0dT = readmatrix(filename,"CommentStyle","#");
             X = X_V0_dV0dT(:,1); 
             V0 = X_V0_dV0dT(:,2);
             dV0dT = X_V0_dV0dT(:,3);
@@ -289,9 +294,14 @@ classdef LIBquiv < handle
             dV0dT_1001P = interp1(X,dV0dT,[0:0.001:1]',"linear","extrap");
         end
 
+
         function init(self,SOC)
-        % Initializes the battery object.
-        % Input parameters: SOC []
+        % Initializes the battery object 
+        % Input parameters: inital state of charge (SOC) []
+        %
+        % This function performs validity checks, sets initial values for
+        % the state variables including the specified SOC, and clearing the
+        % logged states.
             
             % Error checks on half-cell data and parameters
             if(isempty(self.V0_PE_1001P) || isempty(self.dV0dT_PE_1001P))
@@ -367,7 +377,8 @@ classdef LIBquiv < handle
             self.V_RC_3 = 0;
             self.clear();
         end
-        
+
+
         function clear(self)
         % Resets results storage arrays.
             
@@ -385,7 +396,6 @@ classdef LIBquiv < handle
             self.t = 0;
             self.all_SOC_shell = self.SOC_shell;
             self.all_SOC_core = self.SOC_core;
-            
             if(self.agingModel)
                 self.all_aging_Q_PE = self.aging_Q_PE;
                 self.all_aging_Q_NE = self.aging_Q_NE;
@@ -397,9 +407,82 @@ classdef LIBquiv < handle
                 self.all_aging_Q_Pla_NE = self.aging_Q_PLA_NE;
             end
         end
-        
+
+
+        function CC(self, I, t, varargin)
+        % Performs a current-controlled simulation.
+        % Input parameters: Current [A], time span [s] [, break criterion]
+        %
+        % Sign convention: I > 0 for discharge, I < 0 for charge. If
+        % current and time are scalars, a constant-current simulation is
+        % carried out. If current and time are given as vectors, then a
+        % simulation with varying current I(t) is carried out.
+        %
+        % The break criterion is an optional string parameter, specifying a
+        % logic operation in MATLAB syntax. The simulation stops when the 
+        % logic operation is true. The following state variables can be 
+        % used: t, V, I, T, SOC, SOC_shell. A typical break criterion  
+        % string for CC simulation is "V < 3.0" (stop at cut-off voltage).
+
+            if ~isempty(varargin)
+                breakCriterion = varargin{1};
+            else
+                breakCriterion = "0";
+            end
+            self.solveTransient("I",I,t,breakCriterion);
+        end
+
+
+        function CP(self, P, t, varargin)
+        % Performs a power-controlled simulation.
+        % Input parameters: Power [W], time span [s] [, break criterion]
+        %
+        % Sign convention: P > 0 for discharge, P < 0 for charge. If power
+        % and time are scalars, a constant-power simulation is carried out.
+        % If power and time are given as vectors, then a simulation with
+        % varying power P(t) is carried out.
+        %
+        % The break criterion is an optional string parameter, specifying a 
+        % logic operation in MATLAB syntax. The simulation stops when the 
+        % logic operation is true. The following state variables can be 
+        % used: t, V, I, T, SOC, SOC_shell. A typical break criterion  
+        % string for CP simulation is "V < 3.0" (stop at cut-off voltage).
+            
+            if ~isempty(varargin)
+                breakCriterion = varargin{1};
+            else
+                breakCriterion = "0";
+            end
+            self.solveTransient("P",P,t,breakCriterion);
+        end
+
+
+        function CV(self, V, t, varargin)
+        % Performs a constant-voltage simulation.
+        % Input parameters: Cell voltage [V], time span [s] [, break criterion]
+        %
+        % If voltage and time are scalars, a constant-voltage simulation is
+        % carried out. If voltage and time are given as vectors, then a
+        % simulation with varying voltage V(t) is carried out.
+        %
+        % The break criterion is an optional string parameter, specifying a 
+        % logic operation in MATLAB syntax. The simulation stops when the 
+        % logic operation is true. The following state variables can be 
+        % used: t, V, I, T, SOC, SOC_shell. A typical break criterion  
+        % string for CV simulation is "abs(I) < 0.1" (stop at cut-off
+        % current).
+            
+            if ~isempty(varargin)
+                breakCriterion = varargin{1};
+            else
+                breakCriterion = "0";
+            end
+            self.solveTransient("V",V,t,breakCriterion);
+        end
+
+
         function V_0 = V0(self)
-        % Returns the equilibrium voltage.
+        % Returns the open-circuit voltage (equilibrium voltage).
             
             if self.diffusionModel == 1
                 V_0 = self.getOCVfromSOC(self.SOC_shell,self.SOC,self.T);
@@ -411,77 +494,26 @@ classdef LIBquiv < handle
                 V_0 = self.getOCVfromSOC(self.SOC,self.SOC,self.T);
             end 
         end
-        
-        function CC(self, I, dt, varargin)
-        % Performs a constant-current simulation.
-        % Input parameters: Current [A], time span [s] [, break criterion]
 
-            if ~isempty(varargin)
-                breakCriterion = varargin{1};
-            else
-                breakCriterion = "0";
-            end
-            self.solveTransient("I",I,dt,breakCriterion);
-        end
 
-        function CP(self, P, dt, varargin)
-        % Performs a constant-power simulation.
-        % Input parameters: Power [W], time span [s] [, break criterion]
-            
-            if ~isempty(varargin)
-                breakCriterion = varargin{1};
-            else
-                breakCriterion = "0";
-            end
-            self.solveTransient("P",P,dt,breakCriterion);
-        end
-
-        function CV(self, V, dt, varargin)
-        % Performs a constant-voltage simulation.
-        % Input parameters: Cell voltage [V], time span [s] [, break criterion]
-            
-            if ~isempty(varargin)
-                breakCriterion = varargin{1};
-            else
-                breakCriterion = "0";
-            end
-            self.solveTransient("V",V,dt,breakCriterion);
-        end
-  
         function X_NE = X_NE(self,SOC)
         % NE lithium stoichiometry as function of SOC.
             
-            X_NE = SOC*(self.X_NE_upper - self.X_NE_lower) + self.X_NE_lower;
+            X_NE = SOC*(self.X_NE_max - self.X_NE_min) + self.X_NE_min;
         end
 
-        function X_NE = X_NE_surf(self)
-        % NE lithium stoichiometry as function of self.SOC or self.SOC_shell.
-            
-            if self.diffusionModel == 1 || self.diffusionModel == 3
-                X_NE = self.SOC_shell*(self.X_NE_upper - self.X_NE_lower) + self.X_NE_lower;
-            elseif self.diffusionModel == 2 || self.diffusionModel == 0
-                X_NE = self.SOC*(self.X_NE_upper - self.X_NE_lower) + self.X_NE_lower;
-            end
-        end
-        
+       
         function X_PE = X_PE(self,SOC)
         % PE lithium stoichiometry as function of SOC.
             
-            X_PE = (1-SOC)*(self.X_PE_upper - self.X_PE_lower) + self.X_PE_lower;
+            X_PE = (1-SOC)*(self.X_PE_max - self.X_PE_min) + self.X_PE_min;
         end
         
-        function X_PE = X_PE_surf(self)
-        % PE lithium stoichiometry as function of self.SOC or self.SOC_shell.
-            
-            if self.diffusionModel == 1 || self.diffusionModel == 0
-                X_PE = (1-self.SOC)*(self.X_PE_upper - self.X_PE_lower) + self.X_PE_lower;
-            elseif self.diffusionModel == 2 || self.diffusionModel == 3
-                X_PE = (1-self.SOC_shell)*(self.X_PE_upper - self.X_PE_lower) + self.X_PE_lower;
-            end
-        end
         
-        function V = calculateSteadyStateVoltage(self, T, I, SOC)
+        function V = steadyStateVoltage(self, T, I, SOC)
         % Steady state voltage as function of T, I, SOC.
+        % This is the voltage the cell would show upon constant-current
+        % and constant-temperature operation a the specified SOC.
             
             if(self.diffusionModel > 0)
                 warning("LIBquiv: calculateSteadyStateVoltage(): Diffusion voltage is not considered.");
@@ -514,7 +546,7 @@ classdef LIBquiv < handle
             end
         end
         
-        function R = getInternalResistance(self)
+        function R = internalResistance(self)
         % Internal resistance of cell at current state.
             
             Rs = self.R_s(self.T,self.X_NE_surf(),self.X_PE_surf(),self.I);
@@ -526,7 +558,7 @@ classdef LIBquiv < handle
         
         function [Z_Re,Z_Im] = EIS(self,Z_freq)
         % Frequency-domain impedance as function of frequency.
-        % Input parameters: Frequency [Hz]
+        % Input parameters: Frequency [Hz] as vector
             
             if(self.diffusionModel > 0)
                 warning("LIBquiv: calculateSteadyStateVoltage(): Diffusion impedance is not considered.");
@@ -558,7 +590,8 @@ classdef LIBquiv < handle
             Z_Re = real(Z);
             Z_Im = imag(Z);
         end
-        
+ 
+
         function plot(self,varargin)
         % Plot time traces of current and voltage.
             
@@ -589,7 +622,68 @@ classdef LIBquiv < handle
 
             xlabel(time_label);
         end
-        
+
+
+        function importHalfCellThermodynamics(self,filenameNE, filenamePE)
+        % Imports thermodynamic half-cell data from legacy files.
+        % Input parameters: Filename for NE file, filname for PE file
+        %
+        % LIBquiv internally uses V0 and dV0/dT for calculating the
+        % half-cell OCVs (see help text of importHalfCellOCVsFromCSV() for
+        % more details). This function allows to import and convert
+        % enthalpies (dH) and entropies (dS) of the half-cells, which gives
+        % compatibility to physicochemical models.
+        %
+        % The data files with the values for enthalpy and entropy need to
+        % have 3 columns: Stoichiometry X [], dH [J/mol],  dS [J/mol/K].
+        % For comments in this file use the * symbol
+            
+            dS0_Li = 29.12; % Entropy of metallic lithium (29.12 J/(mol*K))
+            T_ref = 298.15; % Reference temperature for OCV calculation
+
+            % Import of NE data
+            fX_dH_dS_NE = fopen(filenameNE);
+            if fX_dH_dS_NE == -1
+                error("LIBquiv: File %s not found or wrong path!", filenameNE)
+            else
+                X_dH_dS_NE = cell2mat(textscan(fX_dH_dS_NE,"%f,%f,%f","CommentStyle","*"));
+                fclose(fX_dH_dS_NE);
+                X_NE = X_dH_dS_NE(:,1);
+                dH_NE = X_dH_dS_NE(:,2);
+                dS_NE = X_dH_dS_NE(:,3);
+
+                % Calculate OCV of NE
+                V0_NE = -((dH_NE-T_ref*(dS_NE-dS0_Li))/(self.F*self.z));
+                dV0dT_NE = (dS_NE - dS0_Li)/(self.F*self.z);              
+                
+                % Interpolate to 1001 data points for faster processing in getOCVfromX function
+                self.V0_NE_1001P = interp1(X_NE,V0_NE,[0:0.001:1]',"linear","extrap");
+                self.dV0dT_NE_1001P = interp1(X_NE,dV0dT_NE,[0:0.001:1]',"linear","extrap");
+            end
+            
+            % Import of PE data
+            fX_dH_dS_PE = fopen(filenamePE);
+            if fX_dH_dS_PE == -1
+                error("LIBquiv: File %s not found or wrong path!", filenamePE)
+            else
+                X_dH_dS_PE = cell2mat(textscan(fX_dH_dS_PE,"%f,%f,%f","CommentStyle","*"));
+                fclose(fX_dH_dS_PE);
+                X_PE = X_dH_dS_PE(:,1);
+                dH_PE = X_dH_dS_PE(:,2);
+                dS_PE = X_dH_dS_PE(:,3);
+                
+                % Calculate OCV of PE
+                V0_PE = -((dH_PE-T_ref*(dS_PE-dS0_Li))/(self.F*self.z));
+                dV0dT_PE = (dS_PE - dS0_Li)/(self.F*self.z);              
+                
+                % Interpolate to 1001 data points for faster processing in getOCVfromX function
+                self.V0_PE_1001P = interp1(X_PE,V0_PE,[0:0.001:1]',"linear","extrap");
+                self.dV0dT_PE_1001P = interp1(X_PE,dV0dT_PE,[0:0.001:1]',"linear","extrap");
+            end
+        end
+    end
+
+    methods(Access = private)
         % =================================================================
         % Private functions
         % =================================================================
@@ -599,14 +693,29 @@ classdef LIBquiv < handle
             
             % Get initial state, scaling factor, mass matrix
             [y0, M] = self.prepareSimulation();
-            
+
+            % In case of time-setpoint table: make checks & preperations
+            if(length(dt) > 1)  % time given as vector
+                if(length(value) ~= length(dt))
+                    error("LIBquiv: Value and time are given as vectors, but the sizes are different.")
+                end
+                if(dt(1) ~= 0)
+                    error("LIBquiv: Time vector has to start with 0.");
+                end
+                % prepare interpolation of setpoint on given timescale
+                self.griddedTimeInterpolant = griddedInterpolant(dt,value,'linear');
+            end
+
             % Set time
-            timespan = [self.t self.t+dt];
+            timespan = [self.t self.t+dt(end)];
             
+            % Initial time step
             if(length(self.all_t) > 2 && self.all_t(end) > self.all_t(end-1))
                 dt_init = self.all_t(end)-self.all_t(end-1);
-            else
+            elseif(length(dt) == 1)
                 dt_init = dt/10;
+            else
+                dt_init = dt(2)-dt(1);
             end
             
             % Check break criterion
@@ -678,7 +787,7 @@ classdef LIBquiv < handle
         end
         
         function storeSimulationResults(self,t,y)
-        % Copies results from solution vector into the class.
+        % Copies results from solution vector into the class properties.
             
             self.Q = y(end,1);
             self.I = y(end,2);
@@ -743,6 +852,7 @@ classdef LIBquiv < handle
             if(any(isnan(y)))
                 error("NaN in solution vector at time %e.",t);
             end
+
             % Get current state values
             y = y .* self.yScale';
             Q = y(1);
@@ -764,6 +874,13 @@ classdef LIBquiv < handle
                 Q_LLI_NE = y(16);
                 Q_SEI_NE = y(17);
                 Q_PLA_NE = y(18);
+            end
+            
+            % get current setpoint
+            if(length(value) == 1)
+                thisValue = value;
+            else
+                thisValue = self.griddedTimeInterpolant(t-self.t);
             end
             
             % Prepare solution vector
@@ -814,7 +931,7 @@ classdef LIBquiv < handle
             
             if setpoint == "I"
                 % Algebraic equation for current
-                f(2) = I - value;
+                f(2) = I - thisValue;
                 
                 % Algebraic equation for cell voltage
                 f(4) = V - (V0 + V_hys) + I * Rs + V_RCNE + V_RCPE + V_RC3;
@@ -824,17 +941,17 @@ classdef LIBquiv < handle
                 f(2) = V - (V0 + V_hys) + I * Rs + V_RCNE + V_RCPE + V_RC3;
                 
                 % Algebraic equation for cell voltage
-                f(4) =  V - value;
+                f(4) =  V - thisValue;
                 
             elseif setpoint == "P"
                 % Algebraic equation for power
-                f(2) = I*V - value;
+                f(2) = I*V - thisValue;
                 
                 % Algebraic equation for cell voltage
                 f(4) = V - (V0 + V_hys) + I * Rs + V_RCNE + V_RCPE + V_RC3;
             else
                 warning("LIBquiv: Unknown setpoint");
-                eval(["f(2) = (" setpoint ") - " num2str(value) ";"]);
+                eval(["f(2) = (" setpoint ") - " num2str(thisValue) ";"]);
                 f(4) = V - (V0 + V_hys) + I * Rs + V_RCNE + V_RCPE + V_RC3;
             end
             
@@ -996,7 +1113,27 @@ classdef LIBquiv < handle
 
             V0 = V0_PE-V0_NE; % Cell voltage
         end
-        
+
+        function X_NE = X_NE_surf(self)
+        % NE lithium stoichiometry as function of self.SOC or self.SOC_shell.
+            
+            if self.diffusionModel == 1 || self.diffusionModel == 3
+                X_NE = self.SOC_shell*(self.X_NE_max - self.X_NE_min) + self.X_NE_min;
+            elseif self.diffusionModel == 2 || self.diffusionModel == 0
+                X_NE = self.SOC*(self.X_NE_max - self.X_NE_min) + self.X_NE_min;
+            end
+        end
+
+        function X_PE = X_PE_surf(self)
+        % PE lithium stoichiometry as function of self.SOC or self.SOC_shell.
+            
+            if self.diffusionModel == 1 || self.diffusionModel == 0
+                X_PE = (1-self.SOC)*(self.X_PE_max - self.X_PE_min) + self.X_PE_min;
+            elseif self.diffusionModel == 2 || self.diffusionModel == 3
+                X_PE = (1-self.SOC_shell)*(self.X_PE_max - self.X_PE_min) + self.X_PE_min;
+            end
+        end
+
         function [Q_SOC_0,Q_SOC_1,X_PE_SOC_0,X_PE_SOC_1,X_NE_SOC_0,X_NE_SOC_1] = agingCalculateQSOCXCN(self)
         % Aging model: SOC, X and C calibration.
             
@@ -1016,10 +1153,10 @@ classdef LIBquiv < handle
             % Set internal states
             self.aging_Q_SOC_0 = Q_SOC_0;
             self.aging_Q_SOC_1 = Q_SOC_1;
-            self.X_PE_lower = X_PE_SOC_1;
-            self.X_PE_upper = X_PE_SOC_0;
-            self.X_NE_lower = X_NE_SOC_0;
-            self.X_NE_upper = X_NE_SOC_1;
+            self.X_PE_min = X_PE_SOC_1;
+            self.X_PE_max = X_PE_SOC_0;
+            self.X_NE_min = X_NE_SOC_0;
+            self.X_NE_max = X_NE_SOC_1;
             self.C_N = self.aging_Q_SOC_1 - self.aging_Q_SOC_0;
             self.SOC = (self.Q-self.aging_Q_SOC_0)/(self.aging_Q_SOC_1-self.aging_Q_SOC_0);
         end
