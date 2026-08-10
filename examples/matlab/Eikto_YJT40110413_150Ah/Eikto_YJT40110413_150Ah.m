@@ -19,14 +19,14 @@
 % Source dS (PE): Viswanathan 2010 J. Power Sources, 195(11), 3720–3729, https://doi.org/10.1016/j.jpowsour.2009.11.103.
 
 
-function LIB = Eikto150Ah()
+function LIB = Eikto_YJT40110413_150Ah()
 % instantiate virtual battery object
 LIB = LIBquiv();
 
 
 % Electrical model parameters
 % -------------------------------------------------------------------------
-LIB.C_N = 167*3600; % [As] nominal capacity
+LIB.C_N = 150*3600; % [As] nominal capacity
 LIB.R_s = @(T,X_NE,X_PE,I) 1.179e-04 * exp(3.3e+04/LIB.R*(1/T-1/298.15)); % [Ohm] serial resistance
 
 % RC-Element 1: Negative electrode (NE)
@@ -64,11 +64,11 @@ LIB.gamma_hys = 1000; % Hysteresis dynamics (for Plett model)
 % The data files need to have 3 columns: Stoichiometry X [], V0 [V], dV0/dT [V/K].
 % Input parameters: Path to NE file, path to PE file.
 
-LIB.importHalfCellDataCSV("Half_cell_data_NE_Eikto150Ah.csv","Half_cell_data_PE_Eikto150Ah.csv");  
+LIB.importHalfCellOCVsFromCSV("Half_cell_data_NE_Eikto150Ah.csv","Half_cell_data_PE_Eikto150Ah.csv");  
 
-LIB.X_NE_lower = 0.00387; % [] Stoichiometry of NE where SOC = 0 %
-LIB.X_NE_upper = 0.9521237; % [] Stoichiometry of NE where SOC = 100 %
-LIB.X_PE_lower = 0.0000187; % [] Stoichiometry of PE where SOC = 100 %
-LIB.X_PE_upper = 0.8865; % [] Stoichiometry of PE where SOC = 0 %
+LIB.X_NE_min = 0.00387; % [] Stoichiometry of NE where SOC = 0 %
+LIB.X_NE_max = 0.9521237; % [] Stoichiometry of NE where SOC = 100 %
+LIB.X_PE_min = 0.0000187; % [] Stoichiometry of PE where SOC = 100 %
+LIB.X_PE_max = 0.8865; % [] Stoichiometry of PE where SOC = 0 %
 
 end

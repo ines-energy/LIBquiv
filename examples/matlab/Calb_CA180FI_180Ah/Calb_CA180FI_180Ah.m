@@ -20,7 +20,7 @@
 % Source dS (PE): Viswanathan 2010 J. Power Sources, 195(11), 3720–3729, https://doi.org/10.1016/j.jpowsour.2009.11.103.
 % The original data are corrected using Li metal correction of 29.12 J/(K*mol).
 
-function LIB = Calb180Ah()
+function LIB = Calb_CA180FI_180Ah()
 % instantiate virtual battery object
 LIB = LIBquiv();
 
@@ -63,11 +63,11 @@ LIB.gamma_hys = 1000; % Hysteresis dynamics (for Plett model)
 % The data files with the values for enthalpy and entropy need to have 3 columns: Stoichiometry X [], dH [J/mol],  dS [J/mol/K].
 % Input parameters: Path to NE file, path to PE file.
 
-LIB.importThermodynamicData("Graphite_Smekens2015_Reynier2003_x_dH_dS.dat","LFP_Verbrugge2017_Viswanathan2010_x_dH_dS.dat"); 
+LIB.importHalfCellThermodynamics("Graphite_Smekens2015_Reynier2003_x_dH_dS.dat","LFP_Verbrugge2017_Viswanathan2010_x_dH_dS.dat"); 
 
-LIB.X_NE_lower = 0.005; % [] Stoichiometry of NE where SOC = 0 %
-LIB.X_NE_upper = 0.75; % [] Stoichiometry of NE where SOC = 100 %
-LIB.X_PE_lower = 0.0004; % [] Stoichiometry of PE where SOC = 100 %
-LIB.X_PE_upper = 0.995;  % [] Stoichiometry of PE where SOC = 0 %
+LIB.X_NE_min = 0.005; % [] Stoichiometry of NE where SOC = 0 %
+LIB.X_NE_max = 0.75; % [] Stoichiometry of NE where SOC = 100 %
+LIB.X_PE_min = 0.0004; % [] Stoichiometry of PE where SOC = 100 %
+LIB.X_PE_max = 0.995;  % [] Stoichiometry of PE where SOC = 0 %
 
 end
