@@ -631,30 +631,37 @@ classdef LIBquiv < handle
         % LIBquiv internally uses V0 and dV0/dT for calculating the
         % half-cell OCVs (see help text of importHalfCellOCVsFromCSV() for
         % more details). This function allows to import and convert
-        % enthalpies (dH) and entropies (dS) of the half-cells, which gives
+        % enthalpies (h0) and entropies (s0) of the half-cells, which gives
         % compatibility to physicochemical models.
         %
+        % Interconversion between molar thermodynamics and equilibrium cell
+        % voltage see Eqs. (38) and (39) in  Mayur M., DeCaluwe S.C., 
+        % Kee B.L., Bessler W.G., 2019. Modeling and simulation of the 
+        % thermodynamics of lithium-ion battery intercalation materials in 
+        % the open-source software Cantera. Electrochim Acta 323, 134797. 
+        % https://doi.org/10.1016/j.electacta.2019.134797.
+        %
         % The data files with the values for enthalpy and entropy need to
-        % have 3 columns: Stoichiometry X [], dH [J/mol],  dS [J/mol/K].
+        % have 3 columns: Stoichiometry X [], h0 [J/mol],  s0 [J/mol/K].
         % For comments in this file use the * symbol
             
-            dS0_Li = 29.12; % Entropy of metallic lithium (29.12 J/(mol*K))
+            s0_Li = 29.12; % Entropy of metallic lithium (29.12 J/(mol*K))
             T_ref = 298.15; % Reference temperature for OCV calculation
 
             % Import of NE data
-            fX_dH_dS_NE = fopen(filenameNE);
-            if fX_dH_dS_NE == -1
+            fX_h0_s0_NE = fopen(filenameNE);
+            if fX_h0_s0_NE == -1
                 error("LIBquiv: File %s not found or wrong path!", filenameNE)
             else
-                X_dH_dS_NE = cell2mat(textscan(fX_dH_dS_NE,"%f,%f,%f","CommentStyle","*"));
-                fclose(fX_dH_dS_NE);
-                X_NE = X_dH_dS_NE(:,1);
-                dH_NE = X_dH_dS_NE(:,2);
-                dS_NE = X_dH_dS_NE(:,3);
+                X_h0_s0_NE = cell2mat(textscan(fX_h0_s0_NE,"%f,%f,%f","CommentStyle","*"));
+                fclose(fX_h0_s0_NE);
+                X_NE = X_h0_s0_NE(:,1);
+                h0_NE = X_h0_s0_NE(:,2);
+                s0_NE = X_h0_s0_NE(:,3);
 
                 % Calculate OCV of NE
-                V0_NE = -((dH_NE-T_ref*(dS_NE-dS0_Li))/(self.F*self.z));
-                dV0dT_NE = (dS_NE - dS0_Li)/(self.F*self.z);              
+                V0_NE = -((h0_NE-T_ref*(s0_NE-s0_Li))/(self.F*self.z));
+                dV0dT_NE = (s0_NE - s0_Li)/(self.F*self.z);              
                 
                 % Interpolate to 1001 data points for faster processing in getOCVfromX function
                 self.V0_NE_1001P = interp1(X_NE,V0_NE,[0:0.001:1]',"linear","extrap");
@@ -662,19 +669,19 @@ classdef LIBquiv < handle
             end
             
             % Import of PE data
-            fX_dH_dS_PE = fopen(filenamePE);
-            if fX_dH_dS_PE == -1
+            fX_h0_s0_PE = fopen(filenamePE);
+            if fX_h0_s0_PE == -1
                 error("LIBquiv: File %s not found or wrong path!", filenamePE)
             else
-                X_dH_dS_PE = cell2mat(textscan(fX_dH_dS_PE,"%f,%f,%f","CommentStyle","*"));
-                fclose(fX_dH_dS_PE);
-                X_PE = X_dH_dS_PE(:,1);
-                dH_PE = X_dH_dS_PE(:,2);
-                dS_PE = X_dH_dS_PE(:,3);
+                X_h0_s0_PE = cell2mat(textscan(fX_h0_s0_PE,"%f,%f,%f","CommentStyle","*"));
+                fclose(fX_h0_s0_PE);
+                X_PE = X_h0_s0_PE(:,1);
+                h0_PE = X_h0_s0_PE(:,2);
+                s0_PE = X_h0_s0_PE(:,3);
                 
                 % Calculate OCV of PE
-                V0_PE = -((dH_PE-T_ref*(dS_PE-dS0_Li))/(self.F*self.z));
-                dV0dT_PE = (dS_PE - dS0_Li)/(self.F*self.z);              
+                V0_PE = -((h0_PE-T_ref*(s0_PE-s0_Li))/(self.F*self.z));
+                dV0dT_PE = (s0_PE - s0_Li)/(self.F*self.z);              
                 
                 % Interpolate to 1001 data points for faster processing in getOCVfromX function
                 self.V0_PE_1001P = interp1(X_PE,V0_PE,[0:0.001:1]',"linear","extrap");
@@ -921,7 +928,7 @@ classdef LIBquiv < handle
             R_PE = self.R_PE(T,X_NE,X_PE,I);
             R3 = self.R_3(T,X_NE,X_PE,I);
             Rs = self.R_s(T,X_NE,X_PE,I);
-            [V0,dS_NE,dS_PE,V0_PE,V0_NE] = self.getOCVfromX(X_NE,X_PE,T); % Get equilibrium cell voltage
+            [V0,s0_NE,s0_PE,V0_PE,V0_NE] = self.getOCVfromX(X_NE,X_PE,T); % Get equilibrium cell voltage
             if(self.agingModel)
                 Rs = Rs * self.aging_f_R_s(Rs,Q_LLI_PE,Q_LLI_NE,Q_LAM_PE,Q_LAM_NE,self.aging_C0_PE,self.aging_C0_NE);
                 R_NE = R_NE * self.aging_f_R_NE(R_NE,Q_LLI_PE,Q_LLI_NE,Q_LAM_PE,Q_LAM_NE,self.aging_C0_PE,self.aging_C0_NE, Q_SEI_NE, Q_PLA_NE);
@@ -957,7 +964,7 @@ classdef LIBquiv < handle
             
             % Differential equation for temperature
             if(self.thermalModel == 1)
-                P_rev = -T *I*(-dS_NE+dS_PE)/(self.F*self.z);
+                P_rev = -T*I*(-s0_NE+s0_PE)/(self.F*self.z);
                 P_irrev1 = 0;
                 P_irrev2 = 0;
                 P_irrev3 = 0;
@@ -1076,19 +1083,26 @@ classdef LIBquiv < handle
             end
         end
         
-        function [V0_out,dS_NE,dS_PE] = getOCVfromSOC(self,SOC_NE,SOC_PE,T_in)
+        function [V0_out,s0_NE,s0_PE] = getOCVfromSOC(self,SOC_NE,SOC_PE,T_in)
         % Return equilibrium voltage and entropy change, as function of SOC.
             
             X_NE = self.X_NE(SOC_NE); % Which X at NE with inputed SOC
             X_PE = self.X_PE(SOC_PE); % Which X at PE with inputed SOC
             
-            [V0_out,dS_NE,dS_PE] = self.getOCVfromX(X_NE,X_PE,T_in);
+            [V0_out,s0_NE,s0_PE] = self.getOCVfromX(X_NE,X_PE,T_in);
         end
 
-        function [V0,dS_NE,dS_PE,V0_PE,V0_NE] = getOCVfromX(self,X_NE,X_PE,T_in)
-        % Return equilibrium voltage and entropy change, as function of X.    
+        function [V0,s0_NE,s0_PE,V0_PE,V0_NE] = getOCVfromX(self,X_NE,X_PE,T_in)
+        % Return equilibrium voltage and entropy change, as function of X.  
 
-            dS0_Li = 29.12; % Entropy of metallic lithium (29.12 J/(mol*K))
+        % Interconversion between molar thermodynamics and equilibrium cell
+        % voltage see Eqs. (38) and (39) in  Mayur M., DeCaluwe S.C., 
+        % Kee B.L., Bessler W.G., 2019. Modeling and simulation of the 
+        % thermodynamics of lithium-ion battery intercalation materials in 
+        % the open-source software Cantera. Electrochim Acta 323, 134797. 
+        % https://doi.org/10.1016/j.electacta.2019.134797.
+
+            s0_Li = 29.12; % Entropy of metallic lithium (29.12 J/(mol*K))
             T_ref = 298.15; % Reference temperature for OCV calculation
 
             % Interpolation within array of 1001 data points
@@ -1099,7 +1113,7 @@ classdef LIBquiv < handle
             V0_NE = (1-(i-fi)).*self.V0_NE_1001P(fi) + (i-fi).*self.V0_NE_1001P(fi+1);
             dV0dT_NE = (1-(i-fi)).*self.dV0dT_NE_1001P(fi) + (i-fi).*self.dV0dT_NE_1001P(fi+1);
             V0_NE = V0_NE + dV0dT_NE.*(T_in-T_ref);
-            dS_NE = dV0dT_NE.*self.z.*self.F+dS0_Li;
+            s0_NE = dV0dT_NE.*self.z.*self.F+s0_Li;
 
             % Interpolation within array of 1001 data points
             i = X_PE*1000+1;
@@ -1109,7 +1123,7 @@ classdef LIBquiv < handle
             V0_PE = (1-(i-fi)).*self.V0_PE_1001P(fi) + (i-fi).*self.V0_PE_1001P(fi+1);
             dV0dT_PE = (1-(i-fi)).*self.dV0dT_PE_1001P(fi) + (i-fi).*self.dV0dT_PE_1001P(fi+1);
             V0_PE = V0_PE + dV0dT_PE.*(T_in-T_ref);
-            dS_PE = dV0dT_PE.*self.z.*self.F+dS0_Li;
+            s0_PE = dV0dT_PE.*self.z.*self.F+s0_Li;
 
             V0 = V0_PE-V0_NE; % Cell voltage
         end

@@ -1,7 +1,7 @@
 * Electrode material: NCA
-* dH: Calculated from half-cell potential curves from A. Devie and M. Dubarry (2016), "Durability and reliability of electric vehicle batteries under electric utility grid operations: I. Cell-to-cell variations and preliminary testing", Batteries 2, 28, https://doi.org/10.3390/batteries2030028
-* dS: set to zero
-* x [], dH [J/mol], dS [J/mol/K]
+* h0: Calculated from half-cell potential curves from A. Devie and M. Dubarry (2016), "Durability and reliability of electric vehicle batteries under electric utility grid operations: I. Cell-to-cell variations and preliminary testing", Batteries 2, 28, https://doi.org/10.3390/batteries2030028
+* s0: set to zero
+* x [], h0 [J/mol], s0 [J/mol/K]
 0.9500000,-316169.436,0.000000
 0.9492290,-317164.653,0.000000
 0.9484580,-318159.870,0.000000
