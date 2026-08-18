@@ -77,7 +77,7 @@ LIB.init(0.5);
 CN = LIB.C_N;
 
 % fetch resistances (NE,s (seperator), PE) 
-load('Resistances__Devie2016.mat'); % stiochiometric- and current-dependent resistance were gotten from alawa
+load('Resistances_Devie2016.mat'); % stiochiometric- and current-dependent resistance were gotten from alawa
 
 % RC-Element 1: Negative electrode
 LIB.C_NE = 949.28;  % [F] Capacity of single cell for RC1
