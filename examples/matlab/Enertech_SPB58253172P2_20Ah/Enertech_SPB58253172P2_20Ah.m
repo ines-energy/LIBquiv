@@ -16,10 +16,15 @@
 % J. A. Braun, R. Behmann, D. Schmider, W. G. Bessler, "Code and measurement data – State of charge and state of health diagnosis of batteries with voltage-controlled models," Zenodo 2022, https://doi.org/10.5281/zenodo.6817725
 
 
-function LIB = Enertech20Ah()
+function LIB = Enertech_SPB58253172P2_20Ah()
 % instantiate virtual battery object
 LIB = LIBquiv();
 
+% Solver settings 
+% ------------------------------------------------------------------------- 
+LIB.solverType = 1; 
+LIB.toleranceRel = 1e-3; 
+LIB.toleranceAbs = 1e-3;
 
 % Electrical model parameters
 % -------------------------------------------------------------------------
@@ -38,17 +43,14 @@ LIB.R_PE = @(T,X_NE,X_PE,I) 0; % [Ohm] Resistance of RC-Element 2 (PE)
 LIB.C_3 = 0; % [F] Capacitance of RC-Element 3
 LIB.R_3 = @(T,X_NE,X_PE,I) 0; % [Ohm] Resistance of RC-Element 3
 
-
 % Thermal model parameters
 % -------------------------------------------------------------------------
 LIB.thermalModel = 0; % Switch on (1) of off (0) thermal model. If off (0), then T_ambient is used as cell temperature.
 LIB.T_ambient = 293.15; % [K] Ambient temperature
 
-
 % Hysteresis model parameters
 % -------------------------------------------------------------------------
 LIB.hysteresisModel = 0; % Type of hysteresis model. 0 = off, 1 = instantaneous hysteresis based on tanh, 2 = Plett one-state hysteresis model
-
 
 % Bulk diffusion model
 % ------------------------------------------------------------------
@@ -56,22 +58,8 @@ LIB.diffusionModel = 3; % Type of diffusion model. 0: No diffusion, 1: Diffusion
 LIB.f_shell = 0.2; % [] Fraction of surface capacity in total capacity
 LIB.D = 600; % [A] Bulk diffusion coefficient
 
-
 % Open-circuit voltage curve
 % ------------------------------------------------------------------
-% Note that LIBquiv per default uses half-cell OCVs. 
-% In order to use full-cell OCV, import the full-cell OCV as PE data and set the NE data to zero. Set the PE stoichiometry limits to 1...0. 
-% Note also that LIBquiv expects the data in form of vectors of length 1001 (0 to 100 % in increments of 0.1 %).
-
-OCVData = readtable("OCV_vs_SOC_curve.csv");
-LIB.V0_PE_1001P = interp1(OCVData.SOC,OCVData.V0,0:0.001:1)'; % Assign full-cell OCV to the PE 
-LIB.dV0dT_PE_1001P = zeros(1001,1); % No analysis of the thermal behavior of the OCV curve was performed -> dV0/dT = 0.    
-LIB.V0_NE_1001P = zeros(1001,1); % Set NE potential to 0
-LIB.dV0dT_NE_1001P = zeros(1001,1); % No analysis of the thermal behavior of the OCV curve was performed -> dV0/dT = 0.    
-
-LIB.X_NE_lower = 0; % [] Stoichiometry of NE where SOC = 0 %
-LIB.X_NE_upper = 1; % [] Stoichiometry of NE where SOC = 100 %
-LIB.X_PE_lower = 1; % [] Stoichiometry of PE where SOC = 100 %
-LIB.X_PE_upper = 0; % [] Stoichiometry of PE where SOC = 0 %
+LIB.importFullCellOCVFromCSV("OCV_vs_SOC_curve.csv");
 
 end

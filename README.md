@@ -72,3 +72,6 @@ For comprehensive scripts and advanced parameterization, check the [examples](./
 
 ## License
 LIBquiv is fully open-source. For more information, see [LICENSE](./LICENSE.txt).
+
+## Acknowledgements
+LIBquiv is the result of development activities over multiple years as part of several publicly-funded projects. We acknowledge partial funding by the European Regional Development Fund and the German state of Baden-Württemberg in the framework of the LIBlife project (grant no. FEIH_KMU_1098567), by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) in the framework of the research training group SiMET – Simulation of Mechano-Electro-Thermal Processes in Lithium-Ion Batteries (281041241/GRK 2218), by the Carl Zeiss Stiftung in the framework of the iFEMA project (P2021-08-003), and by the German State of Baden-Württemberg, Ministry of Science, Research and Arts, as part of the Mittelbauprogramm 2022 and the Mittelbauprogramm 2025.
