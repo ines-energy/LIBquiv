@@ -3,7 +3,8 @@
 
 **LIBquiv** is a flexible and user-friendly open-source MATLAB framework for time-domain simulation of physics-informed equivalent circuit models (ECMs) of lithium-ion batteries (LIBs).  
 Designed with an object-oriented approach, LIBquiv balances computational efficiency with physical accuracy and intuitive usage, making it ideal for performance simulations, BMS algorithm development, thermal management simulations, and aging studies.  
-LIBquiv is being developed since 2018 at Offenburg University of Applied Sciences, Institute of Sustainable Energy Systems (INES), Offenburg, Germany (see https://ines.hs-offenburg.de/en/institute-of-energy-systems-technology-ines ).
+LIBquiv is being developed since 2018 at Offenburg University of Applied Sciences, Institute of Sustainable Energy Systems (INES), Offenburg, Germany (see https://ines.hs-offenburg.de/en/institute-of-energy-systems-technology-ines).
+A peer-reviewed scientific paper describing LIBquiv was published in SoftwareX (https://doi.org/10.1016/j.softx.2026.103088). The software version presented in that paper corresponds to release v1.1.0 of this LIBquiv GitHub repository. 
 
 ### Key features
 
@@ -14,6 +15,12 @@ LIBquiv is being developed since 2018 at Offenburg University of Applied Science
     * OCV hysteresis models for path-dependent chemistries.
     * Aging models based on degradation modes for lifetime prediction.
 * **Intuitive Syntax:** Control your virtual battery using commands that mirror real-world laboratory cyclers.
+
+## Citation
+
+**If you use LIBquiv, you MUST cite BOTH the paper AND the GitHub repository**, for example: 
+
+J. A. Braun, D. Schmider, S. Schwab, P. O. Mmeka, and W. G. Bessler, "LIBquiv: An open-source MATLAB class for time-domain simulation of physics-informed equivalent circuit models of lithium-ion batteries",SoftwareX 36 (2026), 103088. https://doi.org/10.1016/j.softx.2026.103088. 
 
 ## Installation
 

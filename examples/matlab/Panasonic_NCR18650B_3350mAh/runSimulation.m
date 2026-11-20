@@ -2,7 +2,7 @@
 % Adjust the parameters "noCycles" and "myLIB.aging_accelerationFactor".
 % For example, for a relatively quick "knee" simulation, set noCycles = 20 and myLIB.aging_accelerationFactor = 5.
 % This corresponds approximately to a total worth of 100 equivalent full aging cycle (EFC).
-% For more information see Patricia O. Mmeka, Matthieu Dubarry, and Wolfgang G. Bessler (2025), "Physics-Informed Aging-Sensitive Equivalent Circuit Model for Predicting the Knee in Lithium-Ion Batteries", Journal of the Electrochemical Society 172, 080538, https://doi.org/10.1149/1945-7111/adf9cb
+% For more information see P. O. Mmeka, M. Dubarry, W. G. Bessler, "Physics-Informed Aging-Sensitive Equivalent Circuit Model for Predicting the Knee in Lithium-Ion Batteries", J. Electrochem. Soc. 172 (2025), 080538, https://doi.org/10.1149/1945-7111/adf9cb.  
 
 % clear memory
 clear all
@@ -24,7 +24,9 @@ fprintf('Initial capacity: %.5f Ah\n',C_0/3600);
 % -------------------------------------------------------------------------
 
 % Define the cell operation characteristics
-% This protocol replicates the experiments by Baure and Dubarry 2019, Batteries 5:42; doi:10.3390/batteries5020042
+% This protocol replicates the experiments by G. Baure, M. Dubarry, 
+% "Synthetic vs. Real Driving Cycles: A Comparison of Electric Vehicle Battery Degradation", 
+% Batteries 5 (2019), 42, https://doi.org/10.3390/batteries5020042.
 noCycles = 10;  % [-] Number of cycles to simulate. Adjust accordingly.
 V_max = 4.2; % [V] Charge cut-off voltage
 V_min = 2.5; % [V] Discharge cut-off voltage

@@ -11,11 +11,10 @@ myLIB = Enertech_SPB58253172P2_20Ah;
 % ========================================================================
 % Read experimental data 
 % ========================================================================
-% Experiments from from J. A. Braun, R. Behmann, D. Schmider, and W.
-% G. Bessler, "State of charge and state of health diagnosis of batteries
-% with voltage-controlled models," J. Power Sources 544, 231828 (2022),
-% https://doi.org/10.1016/j.jpowsour.2022.231828, research data on Zenodo,
-% https://doi.org/10.5281/zenodo.6817725
+% Experiments from from J. A. Braun, R. Behmann, D. Schmider, and W. G. Bessler, 
+% "State of charge and state of health diagnosis of batteries with voltage-controlled models", 
+% J. Power Sources 544, 231828 (2022), https://doi.org/10.1016/j.jpowsour.2022.231828. 
+% Research data on Zenodo, https://doi.org/10.5281/zenodo.6817725.
 data = readmatrix("Experimental_data_fresh_cell.csv");
 tExp = data(:,1);
 IExp = data(:,2);

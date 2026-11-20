@@ -1,4 +1,4 @@
-% LIBquiv function defining the model parameters for the Enertech 20Ah cell. 
+% LIBquiv function defining the model parameters for the Enertech 20 Ah cell. 
 
 % Cell name: Enertech
 % Product name: SPB58253172P2
@@ -11,9 +11,10 @@
 % Cell format: Pouch cell
 
 % The parameterization process is described in the following publication: 
-% J. A. Braun, R. Behmann, D. Schmider, W. G. Bessler, "State of charge and state of health diagnosis of batteries with voltage-controlled models," J. Power Sources 544, 231828. https://doi.org/10.1016/j.jpowsour.2022.231828
+% J. A. Braun, R. Behmann, D. Schmider, W. G. Bessler, "State of charge and state of health diagnosis of batteries with voltage-controlled models", J. Power Sources 544 (2022), 231828. https://doi.org/10.1016/j.jpowsour.2022.231828.
+
 % The OCV curve is from the corresponding Zenodo repository:
-% J. A. Braun, R. Behmann, D. Schmider, W. G. Bessler, "Code and measurement data – State of charge and state of health diagnosis of batteries with voltage-controlled models," Zenodo 2022, https://doi.org/10.5281/zenodo.6817725
+% J. A. Braun, R. Behmann, D. Schmider, W. G. Bessler, "Code and measurement data – State of charge and state of health diagnosis of batteries with voltage-controlled models", Zenodo (2022), https://doi.org/10.5281/zenodo.6817725.
 
 
 function LIB = Enertech_SPB58253172P2_20Ah()

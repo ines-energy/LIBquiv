@@ -46,10 +46,9 @@ classdef LIBquiv < handle
         
         % Hysteresis model
         %------------------------------------------------------------------
-        % For Plett model: See Eqs. (11) and (12) in Bessler, W.G., 2024.
-        % Capacity and Resistance Diagnosis of Batteries with
-        % Voltage-Controlled Models. J. Electrochem. Soc. 171, 080510.
-        % https://doi.org/10.1149/1945-7111/ad6938
+        % For Plett model: See Eqs. (11) and (12) in W. G. Bessler, 
+        % "Capacity and Resistance Diagnosis of Batteries with Voltage-Controlled Models", 
+        % J. Electrochem. Soc. 171 (2024), 080510. https://doi.org/10.1149/1945-7111/ad6938.
 
         hysteresisModel = 0 % Type of hysteresis model. 0 = off, 1 = instantaneous hysteresis based on tanh, 2 = Plett one-state hysteresis model
         dV0_hys = @(T,X_NE,X_PE,I) 0 % [V] Full open-circuit hysteresis voltage 
@@ -57,11 +56,9 @@ classdef LIBquiv < handle
 
         % Core-shell bulk diffusion model
         % ------------------------------------------------------------------
-        % See Eqs. (17) and (18) in Braun, J.A., Behmann, R., Schmider, D.,
-        % Bessler, W.G., 2022. State of charge and state of health
-        % diagnosis of batteries with voltage-controlled models. Journal of
-        % Power Sources 544, 231828.
-        % https://doi.org/10.1016/j.jpowsour.2022.231828
+        % See Eqs. (17) and (18) in J. A. Braun, R. Behmann, D. Schmider, W. G. Bessler, 
+        % "State of charge and state of health diagnosis of batteries with voltage-controlled models", 
+        % J. Power Sources 544 (2022), 231828. https://doi.org/10.1016/j.jpowsour.2022.231828.
 
         diffusionModel = 0 % Type of diffusion model. 0: No diffusion, 1: Diffusion at NE, 2: Diffusion at PE, 3: Diffusion at NE and PE    
         f_shell = 0 % [] Fraction of surface capacity in total capacity        
@@ -89,10 +86,10 @@ classdef LIBquiv < handle
         
         % Aging model
         %------------------------------------------------------------------
-        % See Mmeka, P.O., Dubarry, M., Bessler, W.G., 2025.
-        % Physics-Informed Aging-Sensitive Equivalent Circuit Model for
-        % Predicting the Knee in Lithium-Ion Batteries. J. Electrochem.
-        % Soc. 172, 080538. https://doi.org/10.1149/1945-7111/adf9cb 
+        % See P. O. Mmeka, M. Dubarry, and W. G. Bessler, 
+        % "Physics-Informed Aging-Sensitive Equivalent Circuit Model for Predicting the Knee in Lithium-Ion Batteries", 
+        % J. Electrochem. Soc. 172 (2025), 080538. https://doi.org/10.1149/1945-7111/adf9cb.
+        %
         % Note the use of this model makes the parameters C_N, X_NE_lower
         % X_NE_upper, X_PE_lower, X_PE_upper obsolete, because these become
         % dependent on the aging states.
@@ -634,12 +631,10 @@ classdef LIBquiv < handle
         % enthalpies (h0) and entropies (s0) of the half-cells, which gives
         % compatibility to physicochemical models.
         %
-        % Interconversion between molar thermodynamics and equilibrium cell
-        % voltage see Eqs. (38) and (39) in  Mayur M., DeCaluwe S.C., 
-        % Kee B.L., Bessler W.G., 2019. Modeling and simulation of the 
-        % thermodynamics of lithium-ion battery intercalation materials in 
-        % the open-source software Cantera. Electrochim Acta 323, 134797. 
-        % https://doi.org/10.1016/j.electacta.2019.134797.
+        % Interconversion between molar thermodynamics and equilibrium cell voltage 
+        % see Eqs. (38) and (39) in M. Mayur, S. C. DeCaluwe, B. L. Kee, W. G. Bessler, 
+        % "Modeling and simulation of the thermodynamics of lithium-ion battery intercalation materials in the open-source software Cantera",
+        % Electrochim. Acta 323 (2019), 134797. https://doi.org/10.1016/j.electacta.2019.134797.
         %
         % The data files with the values for enthalpy and entropy need to
         % have 3 columns: Stoichiometry X [], h0 [J/mol],  s0 [J/mol/K].
@@ -1095,12 +1090,10 @@ classdef LIBquiv < handle
         function [V0,s0_NE,s0_PE,V0_PE,V0_NE] = getOCVfromX(self,X_NE,X_PE,T_in)
         % Return equilibrium voltage and entropy change, as function of X.  
 
-        % Interconversion between molar thermodynamics and equilibrium cell
-        % voltage see Eqs. (38) and (39) in  Mayur M., DeCaluwe S.C., 
-        % Kee B.L., Bessler W.G., 2019. Modeling and simulation of the 
-        % thermodynamics of lithium-ion battery intercalation materials in 
-        % the open-source software Cantera. Electrochim Acta 323, 134797. 
-        % https://doi.org/10.1016/j.electacta.2019.134797.
+        % Interconversion between molar thermodynamics and equilibrium cell voltage 
+        % see Eqs. (38) and (39) in M. Mayur, S. C. DeCaluwe, B. L. Kee, W. G. Bessler, 
+        % "Modeling and simulation of the thermodynamics of lithium-ion battery intercalation materials in the open-source software Cantera",
+        % Electrochim. Acta 323 (2019), 134797. https://doi.org/10.1016/j.electacta.2019.134797.
 
             s0_Li = 29.12; % Entropy of metallic lithium (29.12 J/(mol*K))
             T_ref = 298.15; % Reference temperature for OCV calculation
