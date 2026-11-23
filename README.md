@@ -18,9 +18,9 @@ A peer-reviewed scientific paper describing LIBquiv was published in SoftwareX (
 
 ## Citation
 
-**If you use LIBquiv, you MUST cite BOTH the paper AND the GitHub repository**, for example: 
+**If you use LIBquiv, you MUST cite BOTH the scientific paper AND the GitHub repository**, for example: 
 
-J. A. Braun, D. Schmider, S. Schwab, P. O. Mmeka, and W. G. Bessler, "LIBquiv: An open-source MATLAB class for time-domain simulation of physics-informed equivalent circuit models of lithium-ion batteries",SoftwareX 36 (2026), 103088. https://doi.org/10.1016/j.softx.2026.103088. 
+J. A. Braun, D. Schmider, S. Schwab, P. O. Mmeka, and W. G. Bessler, "LIBquiv: An open-source MATLAB class for time-domain simulation of physics-informed equivalent circuit models of lithium-ion batteries," SoftwareX 36 (2026), 103088. https://doi.org/10.1016/j.softx.2026.103088. Code available on GitHub (https://github.com/ines-energy/LIBquiv).
 
 ## Installation
 
