@@ -11,9 +11,10 @@
 % Cell format: Cyclindrical cell
 
 % The parameterization process is described in the following publication: 
-% Patricia O. Mmeka, Matthieu Dubarry, and Wolfgang G. Bessler (2025), "Physics-Informed Aging-Sensitive Equivalent Circuit Model for Predicting the Knee in Lithium-Ion Batteries", Journal of the Electrochemical Society 172, 080538, https://doi.org/10.1149/1945-7111/adf9cb
+% P. O. Mmeka, M. Dubarry, W. G. Bessler, "Physics-Informed Aging-Sensitive Equivalent Circuit Model for Predicting the Knee in Lithium-Ion Batteries", J. Electrochem. Soc. 172 (2025), 080538, https://doi.org/10.1149/1945-7111/adf9cb.
+
 % Half-cell potential curves and and resistances were taken from: 
-% Arnauld Devie and Matthieu Dubarry (2016), "Durability and reliability of electric vehicle batteries under electric utility grid operations: I. Cell-to-cell variations and preliminary testing", Batteries 2, 28, https://doi.org/10.3390/batteries2030028
+% A. Devie, M. Dubarry, "Durability and reliability of electric vehicle batteries under electric utility grid operations: I. Cell-to-cell variations and preliminary testing", Batteries 2 (2016), 28, https://doi.org/10.3390/batteries2030028.
 
 function LIB = Panasonic_NCR18650B_3350mAh()
 
