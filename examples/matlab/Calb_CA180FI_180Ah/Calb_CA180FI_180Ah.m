@@ -11,14 +11,16 @@
 % Cell format: Prismatic cell
 
 % The parameterization process is described in the following publication: 
-% J. A. Braun, D. Schmider, W. G. Bessler, "A physics-informed dual-electrode equivalent circuit model for lithium iron phosphate battery cells,” Electrochim. Acta, submitted (02/2026).
+% J. A. Braun, D. Schmider, W. G. Bessler, "A physics-informed dual-electrode equivalent circuit model for lithium iron phosphate battery cells", Electrochim. Acta 571 (2026), 148884. https://doi.org/10.1016/j.electacta.2026.148884.
 % The parameters used here correspond to model "E" from the publication. 
+
 % The thermodynamic data are from the corresponding publications:
-% Source E (NE): Smekens 2015 Electrochimica Acta, 174, 615–624, https://doi.org/10.1016/j.electacta.2015.06.015. 
+% Source E (NE): Smekens 2015 Electrochim. Acta, 174, 615–624, https://doi.org/10.1016/j.electacta.2015.06.015. 
 % Source s0 (NE): Reynier 2003 J. Power Sources, 119-121, 850–855, https://doi.org/10.1016/S0378-7753(03)00285-4. 
 % Source E (PE): Verbrugge 2017 J. Electrochem. Soc., 164(11), E3243-E3253, https://doi.org/10.1149/2.0341708jes. 
 % Source s0 (PE): Viswanathan 2010 J. Power Sources, 195(11), 3720–3729, https://doi.org/10.1016/j.jpowsour.2009.11.103.
 % The original data are corrected using Li metal correction of 29.12 J/(K*mol).
+
 
 function LIB = Calb_CA180FI_180Ah()
 % instantiate virtual battery object

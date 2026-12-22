@@ -11,9 +11,10 @@
 % Cell format: Prismatic cell 
 
 % The parameterization process is described in:
-% Patricia O. Mmeka, David Schmider, Nicolle Medina, Peter Blechschmid, Edwin Knobbe, Wolfgang G. Bessler, "Low-complexity parameterization of a degradation-sensitive equivalent circuit model", in: ModVal 2026: Symposium on Modeling and Experimental Validation of Electrochemical Energy Technologies, Lausanne, Switzerland, March 10-11, 2026.
+% P. O. Mmeka, D. Schmider, N. Medina, P. Blechschmid, E. Knobbe, W. G. Bessler, "Low-complexity parameterization of a degradation-sensitive equivalent circuit model", in: ModVal 2026: Symposium on Modeling and Experimental Validation of Electrochemical Energy Technologies, Lausanne, Switzerland, March 10-11, 2026.
+
 % The half-cell data are calculated with the help of the thermodynamic data from the corresponding publications:
-% Source E (NE): Smekens 2015 Electrochimica Acta, 174, 615–624, https://doi.org/10.1016/j.electacta.2015.06.015. 
+% Source E (NE): Smekens 2015 Electrochim. Acta, 174, 615–624, https://doi.org/10.1016/j.electacta.2015.06.015. 
 % Source s0 (NE): Reynier 2003 J. Power Sources, 119-121, 850–855, https://doi.org/10.1016/S0378-7753(03)00285-4. 
 % Source E (PE): Verbrugge 2017 J. Electrochem. Soc., 164(11), E3243-E3253, https://doi.org/10.1149/2.0341708jes. 
 % Source s0 (PE): Viswanathan 2010 J. Power Sources, 195(11), 3720–3729, https://doi.org/10.1016/j.jpowsour.2009.11.103.
